@@ -1,5 +1,5 @@
 const prefix = `field-notebook:${self.registration.scope}:`;
-const cacheName = prefix + "8ecf30ae284730c1";
+const cacheName = prefix + "spray-interval-v2";
 const assets = [
   "./index.html",
   "./desk.css",
@@ -8,6 +8,10 @@ const assets = [
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
+  "./spray/index.html",
+  "./spray/spray.css",
+  "./spray/spray.js",
+  "./spray/engine.js",
 ];
 self.addEventListener("install", (event) => {
   event.waitUntil(

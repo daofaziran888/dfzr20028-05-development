@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // 施药间隔引擎同时被工作台与 public/desk/spray 手机核验页引用，保持单一规则来源
+      '@spray/engine': fileURLToPath(new URL('./public/desk/spray/engine.js', import.meta.url)),
     },
   },
   server: {

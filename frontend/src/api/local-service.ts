@@ -2,6 +2,7 @@ import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
+import { arrangeRinseAfterSpray } from '@/business/spray-workbench'
 
 // 会写进数据的「往回走」动作：命中就把这条记录标成异常态，看板上能一眼看出来。
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
@@ -66,12 +67,39 @@ export function runAction(key: string, id: number, action: string): ActionResult
       return { ok: false, message: hold.message }
     }
   }
+  // 模块级动作规则（如防治措施的安全间隔核验）由领域守卫统一判断。
+  const domain = domainFor(key)
+  const guard = (
+    domain as { guardAction?: (action: string, row: EntryRow, rows: EntryRow[]) => {
+      allowed: boolean
+      message?: string
+      patch?: EntryRow
+      arrangeRinse?: boolean
+      abnormal?: boolean
+    } }
+  ).guardAction
+  if (guard) {
+    const verdict = guard(action, rows[index], rows)
+    if (!verdict.allowed) {
+      return { ok: false, message: verdict.message ?? '当前状态不允许该操作' }
+    }
+    if (verdict.patch) {
+      rows[index] = { ...rows[index], ...verdict.patch }
+    }
+    if (verdict.arrangeRinse) {
+      // 实际施药生效：关联同树在用养护措施，办理当日冲洗（幂等）。
+      arrangeRinseAfterSpray(Number(rows[index].id))
+    }
+    if (verdict.abnormal !== undefined) {
+      rows[index].abnormal = verdict.abnormal
+    }
+  }
   const lastStatus = meta.statuses[meta.statuses.length - 1]
   const updated: EntryRow = {
     ...rows[index],
     status: target,
     pending: target !== lastStatus && target !== '已确认',
-    abnormal: NEGATIVE_ACTIONS.some((verb) => action.startsWith(verb)),
+    abnormal: guard ? rows[index].abnormal : NEGATIVE_ACTIONS.some((verb) => action.startsWith(verb)),
   }
   const next = [...rows]
   next[index] = updated

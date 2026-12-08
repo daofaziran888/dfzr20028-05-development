@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#166554"><title>施药安全间隔核验</title>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="../desk.css"><link rel="stylesheet" href="./spray.css">
+</head><body><main>
+<header>
+  <a href="../index.html">现场观察</a>
+  <h1>施药安全间隔核验</h1>
+  <p>按生效施药时间与各用药间隔标准判定，两班手机查看今晚可领工序与下次可喷日期。</p>
+</header>
+<output id="status" aria-live="polite"></output>
+
+<section>
+  <h2>班次与日期</h2>
+  <label>当班班组
+    <select id="shift">
+      <option value="夜班">夜班</option>
+      <option value="早班">早班</option>
+    </select>
+  </label>
+  <p class="meta-line">核验日期：<strong id="today"></strong>　数据：本机工作台</p>
+  <div class="stat-grid" id="stats"></div>
+</section>
+
+<section>
+  <div class="controls">
+    <h2>今晚工序池</h2>
+    <button id="refresh" class="secondary" type="button">刷新核验</button>
+  </div>
+  <div id="queue"></div>
+</section>
+
+<section>
+  <h2>领班转派建议</h2>
+  <div id="reassign"></div>
+</section>
+
+<section>
+  <h2>迟到停喷通知（已喷树木）</h2>
+  <p class="meta-line">通知送达时树已喷药的，实际用量据实保留，仅改状态并留痕。</p>
+  <div id="halted"></div>
+</section>
+</main>
+<script type="module" src="./spray.js"></script></body></html>
